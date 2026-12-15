@@ -1,0 +1,1 @@
+{"required":false,"package":"sac.mixin","compatibilityLevel":"JAVA_21","client":["Grab","Frame","Chat"],"injectors":{"defaultRequire":1}}

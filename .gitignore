@@ -1,0 +1,23 @@
+# Local settings, generated packages and tests
+/deploy/instances.txt
+/deploy/*.lock
+/build/
+/dist/
+/logs/
+/release/
+*.log
+*.zip
+*.class
+*.litemod
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.vscode/
+.idea/
+*.iml
+Thumbs.db
+.DS_Store
+*.jar
+/4K画质对比/
+/JPEG采样对比/

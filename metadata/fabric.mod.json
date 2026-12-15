@@ -1,0 +1,6 @@
+{
+ "schemaVersion":1, "id":"sac", "version":"0.1.7+@mc@", "name":"Screenshot and Copy",
+ "environment":"client", "entrypoints":{"client":["sac.Fabric"]},
+ "mixins":["sac.mixins.json"],
+ "depends":{"fabricloader":">=0.18.0","fabric-api":"*","minecraft":"@mc@","java":">=25"}
+}

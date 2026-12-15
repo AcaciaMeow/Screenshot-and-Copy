@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="sac"
+version="0.1.7"
+displayName="Screenshot and Copy"
+description="Client screenshot resolution, clipboard and window controls."
+[[mixins]]
+config="sac.mixins.json"
+[[dependencies.sac]]
+modId="minecraft"
+type="required"
+versionRange="[26.1.2]"
+side="CLIENT"

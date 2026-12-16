@@ -1,0 +1,4 @@
+package sac;
+
+@@FML@.fml.common.Mod("sac")
+public class Entry {}

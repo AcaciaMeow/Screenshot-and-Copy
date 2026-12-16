@@ -1,0 +1,17 @@
+package sacboot;
+
+import @FML@.relauncher.IFMLLoadingPlugin;
+
+@IFMLLoadingPlugin.MCVersion("@MINECRAFT@")
+@IFMLLoadingPlugin.SortingIndex(1001)
+@IFMLLoadingPlugin.TransformerExclusions({"sacboot."})
+public class Plugin implements IFMLLoadingPlugin {
+    public String[] getASMTransformerClass() {
+        return new String[] {"sacboot.Transformer"};
+    }
+
+    public String getModContainerClass() { return null; }
+    public String getSetupClass() { return null; }
+    public void injectData(java.util.Map<String, Object> data) {}
+    public String getAccessTransformerClass() { return null; }
+}

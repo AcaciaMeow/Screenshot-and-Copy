@@ -1,23 +1,31 @@
-# Local settings, generated packages and tests
-/deploy/instances.txt
-/deploy/*.lock
-/build/
-/dist/
-/logs/
-/release/
+# Build output and local caches
+.gradle/
+build/
+dist/
+release/
+out/
+run/
+logs/
 *.log
-*.zip
 *.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.litemod
-__pycache__/
-*.py[cod]
+*.zip
+*.part
+
+# Personal installations, backups and editor state
+/deploy/instances.txt
+/deploy/backups/
+/deploy/*.lock
 .env
 .env.*
-.vscode/
 .idea/
+.vscode/
 *.iml
-Thumbs.db
+__pycache__/
+*.py[cod]
 .DS_Store
-*.jar
+Thumbs.db
 /4K画质对比/
 /JPEG采样对比/

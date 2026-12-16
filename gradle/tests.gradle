@@ -1,0 +1,60 @@
+// The tests are standalone Java programs. Run with assertions enabled and private clipboards.
+ext.pythonCommand = providers.gradleProperty('python').getOrElse('python')
+ext.modernTest = { Project p, String label, artifact, FileCollection libraries ->
+    def cp = files(artifact.flatMap { it.archiveFile }, libraries)
+    def compile = p.tasks.register("compile${label}Tests", JavaCompile) {
+        source rootProject.file('src/test/java/sac/Check.java'), rootProject.file('src/test/java/sac/Quality.java')
+        classpath = cp
+        options.release = 25
+        destinationDirectory = p.layout.buildDirectory.dir("tests/$label")
+    }
+    p.tasks.register("test$label", JavaExec) {
+        group = 'verification'
+        mainClass = 'sac.Check'
+        classpath = files(compile.flatMap { it.destinationDirectory }, cp)
+    }
+}
+
+// Run against the packaged adapter, so tests also catch missing classes and resources.
+def legacy = project(':1.7.10')
+def mixin = project(':1.14.4')
+def releaseJar = { Project p, String loader ->
+    files(p.layout.buildDirectory.file('libs/' + artifactName(p.name, loader, 'jar')))
+        .builtBy("${p.path}:jar${loader.capitalize()}")
+}
+def legacyJar = releaseJar(legacy, 'forge')
+def mixinJar = releaseJar(mixin, 'fabric')
+def gson = locked('gson-2.8.9.jar')
+def brigadiers = ['1.0.17', '1.0.18', '1.1.8', '1.2.9', '1.3.10', '1.3.11']
+def compile = tasks.register('compileTestJava', JavaCompile) {
+    source fileTree('src/test/java') { include '**/*.java'; exclude 'sac/Check.java' }
+    classpath = files(legacyJar, mixinJar, gson, locked("brigadier-${brigadiers.first()}.jar"))
+    options.release = 8
+    destinationDirectory = layout.buildDirectory.dir('classes/test')
+}
+def tests = compile.flatMap { it.destinationDirectory }
+def checks = ['Ports', 'LegacyCompletion', 'Quality', 'JpegFallback'].collect { suite ->
+    tasks.register("test$suite", JavaExec) {
+        group = 'verification'
+        mainClass = "sac.$suite"
+        classpath = files(tests, legacyJar, locked('gson-2.2.4.jar'))
+    }
+}
+brigadiers.each { release ->
+    checks << tasks.register("testBrigadier$release", JavaExec) {
+        group = 'verification'
+        mainClass = 'sac.Completion'
+        classpath = files(tests, mixinJar, gson, locked("brigadier-${release}.jar"))
+    }
+}
+tasks.register('test') {
+    group = 'verification'
+    description = 'Check legacy chat, Brigadier completion and image export.'
+    dependsOn checks
+}
+def updater = tasks.register('testUpdater', Exec) {
+    group = 'verification'
+    dependsOn 'gather'
+    commandLine pythonCommand, '-B', 'src/test/python/test_updater.py'
+}
+tasks.named('buildAndGather') { dependsOn updater }

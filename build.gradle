@@ -1,0 +1,32 @@
+plugins {
+    id 'java-base'
+}
+
+ext.artifactName = { mc, loader, suffix ->
+    "${archives_base_name}-${mod_version}+${mc}-${loader}.$suffix"
+}
+
+apply from: 'gradle/matrix.gradle'
+apply from: 'gradle/artifacts.gradle'
+apply from: 'gradle/generate.gradle'
+apply from: 'gradle/tests.gradle'
+
+def verifyPackages = tasks.register('verifyPackages', Exec) {
+    group = 'verification'
+    description = 'Check every release jar, loader manifest, translation and class file.'
+    dependsOn 'gather'
+    commandLine pythonCommand, '-B', 'src/test/python/packages.py'
+}
+tasks.named('buildAndGather') { dependsOn verifyPackages }
+
+tasks.register('bundle', Zip) { archive ->
+    group = 'distribution'
+    description = 'Package all verified mods, checksums and user documentation.'
+    dependsOn 'buildAndGather'
+    archiveFileName = "${archives_base_name}-${mod_version}.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from('dist') {
+        include "${archives_base_name}-${mod_version}+*.jar", "${archives_base_name}-${mod_version}+*.litemod", 'SHA256SUMS.txt'
+    }
+    includeManuals(archive, ['USAGE.md'])
+}

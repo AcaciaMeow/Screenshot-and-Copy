@@ -1,0 +1,53 @@
+package sac.hooks;
+
+import com.mojang.brigadier.CommandDispatcher;
+import java.io.File;
+import java.util.function.Consumer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.*;
+import sac.Binding;
+import sac.Capture;
+import sac.Client;
+import sac.CompletionTree;
+
+@Mixin(targets = "@OPTIONS@", remap = false)
+abstract class Keys {
+    @Inject(method = "@LOAD@()V", at = @At("HEAD"), require = 0)
+    private void sacKeys(CallbackInfo ci) {
+        Binding.install(this, "@BINDINGS@", 341);
+    }
+}
+
+@Mixin(targets = "@MC@", remap = false)
+abstract class Frame {
+    @Inject(method = "@RENDER@(Z)V", at = @At("RETURN"))
+    private void sacFrame(boolean tick, CallbackInfo ci) {
+        Client.frame(this);
+    }
+}
+
+@Mixin(targets = "@SHOT@", remap = false)
+abstract class Grab {
+    @Inject(method = "@GRAB@", at = @At("HEAD"), cancellable = true)
+    private static void sacGrab(File dir, @DIMENSIONS@@Coerce Object buffer,
+                                Consumer<Object> callback, CallbackInfo ci) {
+        if (Capture.grab(dir, buffer, callback)) ci.cancel();
+    }
+}
+
+@Mixin(targets = "@SCREEN@", remap = false)
+abstract class Chat {
+    @Inject(method = "@CHAT_METHOD@", at = @At("HEAD"), cancellable = true)
+    private void sacChat(@CHAT_ARGUMENTS@) {
+        @CHAT_BODY@
+    }
+}
+
+@Mixin(targets = "@CONNECTION@", remap = false)
+abstract class Suggestions {
+    @Inject(method = "@DISPATCHER@()Lcom/mojang/brigadier/CommandDispatcher;", at = @At("RETURN"))
+    private void sacSuggestions(CallbackInfoReturnable<CommandDispatcher<?>> cir) {
+        CompletionTree.register(cir.getReturnValue());
+    }
+}

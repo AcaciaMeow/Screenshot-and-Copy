@@ -1,0 +1,143 @@
+import groovy.json.JsonSlurper
+
+// Mapping overlays contain only differences from their loader's default names.
+// A single "-" removes a symbol (e.g. the old click-event action enum).
+def readMapping = { String mc, String loader, Properties config ->
+    String base = loader == 'forge' && config.forge_mapping ? config.forge_mapping : loader
+    def names = new Properties()
+    file("src/${config.adapter}/mappings/${base}.properties").withReader('UTF-8') { names.load(it) }
+    def overlay = file("versions/$mc/${loader}.properties")
+    if (overlay.exists()) overlay.withReader('UTF-8') { names.load(it) }
+    names.findAll { key, value -> value != '-' }
+}
+
+// Newer screens handle closing and draft clearing in the submit method.
+// Older screens only expose key presses. 1.21 changed the return type to void.
+def chatHook = { Map names, int minor ->
+    if (minor < 19) return [
+        CHAT_METHOD: "${names.press}(III)Z",
+        CHAT_ARGUMENTS: 'int key, int scan, int mods, CallbackInfoReturnable<Boolean> ci',
+        CHAT_BODY: 'if (Client.key(this, key)) ci.setReturnValue(true);'
+    ]
+    def result = minor >= 21 ? 'V' : 'Z'
+    def callback = minor >= 21 ? 'CallbackInfo' : 'CallbackInfoReturnable<Boolean>'
+    def handled = minor >= 21 ? 'ci.cancel()' : 'ci.setReturnValue(true)'
+    [
+        CHAT_METHOD: "${names.submit}(Ljava/lang/String;Z)$result",
+        CHAT_ARGUMENTS: "String line, boolean remember, $callback ci",
+        CHAT_BODY: "if (Client.submit(line, remember)) $handled;"
+    ]
+}
+
+def mixinSources = { File java, File out, String mc, String loader, Map names ->
+    def templates = file('src/mixin/templates')
+    int minor = mc.tokenize('.')[1].toInteger()
+    def hooks = ['Frame', 'Grab', 'Chat', 'Keys', 'Suggestions']
+    if (loader == 'fabric') {
+        def template = minor < 16 ? 'Translations114.java.in' : 'Translations.java.in'
+        renderTemplate(new File(templates, template), new File(java, 'Translations.java'),
+            [DIRECTION: minor >= 19 ? 'boolean rtl,' : ''])
+        hooks << 'Translations'
+    } else {
+        renderTemplate(new File(templates, 'Entry.java.in'), new File(java, 'Entry.java'),
+            [FML: loader == 'forge' ? 'net.minecraftforge' : 'net.neoforged'])
+    }
+    def tokens = chatHook(names, minor)
+    if (minor < 17) names.old = 'true'
+    tokens.DIMENSIONS = minor < 17 ? 'int width, int height, ' : ''
+    ['mc', 'render', 'shot', 'grab', 'screen', 'options', 'load', 'bindings', 'connection', 'dispatcher'].each { key ->
+        if (!names[key]) throw new GradleException("Missing $key mapping for $mc $loader")
+        tokens[key.toUpperCase(Locale.ROOT)] = names[key]
+    }
+    // Only the build uses these five names. Keep the runtime table minimal.
+    ['options', 'load', 'bindings', 'connection', 'dispatcher'].each { names.remove(it) }
+    renderTemplate(new File(templates, 'Hooks.java.in'), new File(java, 'Hooks.java'), tokens)
+    writeJson(new File(out, 'sac.mixins.json'), [
+        required: false, minVersion: '0.8', package: 'sac.hooks', compatibilityLevel: 'JAVA_8',
+        client: hooks, injectors: [defaultRequire: 1]
+    ])
+}
+
+def legacySources = { File java, File out, String mc, String loader ->
+    def templates = file('src/legacy/templates')
+    def classes = loader == 'forge' ? ['Plugin', 'Entry'] : ['LiteModScreenshotAndCopy']
+    classes.each { name ->
+        renderTemplate(new File(templates, "${name}.java.in"), new File(java, "${name}.java"),
+            [FML: mc == '1.7.10' ? 'cpw.mods.fml' : 'net.minecraftforge.fml', MINECRAFT: mc, VERSION: mod_version])
+    }
+    if (loader == 'forge') {
+        writeJson(new File(out, 'mcmod.info'), [[
+            modid: mod_id, name: 'Screenshot and Copy', version: mod_version, mcversion: mc
+        ]])
+    } else {
+        writeJson(new File(out, 'litemod.json'), [
+            name: 'screenshotandcopy', displayName: 'Screenshot and Copy', version: mod_version,
+            mcversion: mc, classTransformerClasses: ['sacboot.Transformer']
+        ])
+    }
+
+    def destination = new File(out, 'assets/sac/lang')
+    destination.mkdirs()
+    fileTree('src/main/resources/assets/sac/lang').matching { include '*.json' }.each { language ->
+        String code = language.name.takeBefore('.')
+        String locale = mc == '1.12.2' ? code : code.take(3) + code.drop(3).toUpperCase(Locale.ROOT)
+        def lines = new JsonSlurper().parse(language, 'UTF-8').collect { key, value ->
+            key + '=' + value.replace('\n', '\\n')
+        }
+        new File(destination, "${locale}.lang").setText(lines.join('\n') + '\n', 'UTF-8')
+    }
+}
+
+def metadata = { File out, String mc, String loader, Properties config ->
+    if (config.pack_format && loader in ['forge', 'neoforge']) {
+        def pack = [description: 'Screenshot and Copy', pack_format: config.pack_format.toInteger()]
+        if (config.data_pack_format) {
+            pack['forge:resource_pack_format'] = pack.pack_format
+            pack['forge:data_pack_format'] = config.data_pack_format.toInteger()
+        }
+        writeJson(new File(out, 'pack.mcmeta'), [pack: pack])
+    }
+    if (config.adapter == 'legacy') return
+    if (loader == 'fabric') {
+        def fabric = new File(out, 'fabric.mod.json')
+        if (config.adapter == 'modern') {
+            renderTemplate(file('src/modern/resources/fabric.mod.json'), fabric,
+                [VERSION: mod_version, MINECRAFT: mc, LOADER: config.fabric_loader])
+        } else {
+            writeJson(fabric, [
+                schemaVersion: 1, id: mod_id, version: "$mod_version+$mc", name: 'Screenshot and Copy',
+                environment: 'client', entrypoints: [client: ['sac.Entry']], mixins: ['sac.mixins.json'],
+                depends: [fabricloader: ">=${config.fabric_loader}", minecraft: mc]
+            ])
+        }
+    } else {
+        boolean neo = loader == 'neoforge'
+        def filename = neo ? 'neoforge.mods.toml' : 'mods.toml'
+        renderTemplate(file('src/main/templates/mods.toml.in'), new File(out, "META-INF/$filename"), [
+            VERSION: mod_version, MINECRAFT: mc,
+            REQUIRED: neo ? 'type="required"' : 'mandatory=true',
+            MIXINS: neo ? '\n[[mixins]]\nconfig="sac.mixins.json"\n' : ''
+        ])
+    }
+}
+
+ext.generateAdapter = { File directory, String mc, String loader, Properties config ->
+    def java = new File(directory, 'java')
+    def resources = new File(directory, 'resources')
+    resources.mkdirs()
+    if (config.adapter == 'modern') {
+        def mixins = new JsonSlurper().parse(file('src/modern/resources/sac.mixins.json'))
+        // NeoForge routes chat and frame events through its event bus.
+        if (loader == 'neoforge') mixins.client = ['Grab']
+        writeJson(new File(resources, 'sac.mixins.json'), mixins)
+    } else {
+        def names = readMapping(mc, loader, config)
+        if (config.adapter == 'legacy') legacySources(java, resources, mc, loader)
+        else mixinSources(java, resources, mc, loader, names)
+        def extension = loader == 'liteloader' ? 'litemod' : 'jar'
+        names.suffix = "+$mc-${loader}.$extension"
+        def lines = names.sort().collect { key, value -> "$key=$value" }
+        new File(resources, 'sac.properties').setText(lines.join('\n') + '\n', 'US-ASCII')
+    }
+    metadata(resources, mc, loader, config)
+}

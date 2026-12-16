@@ -1,7 +1,7 @@
 # Copy to instances.txt, then change root and the paths relative to it.
 source=..\dist
 root=..\test-clients
-backup=..\build\SAC-backups
+backup=backups
 # Minecraft version | loader | mods directory
 26.3 | fabric | 26.3 Fabric\mods
 26.1.2 | neoforge | 26.1.2 NeoForge\mods

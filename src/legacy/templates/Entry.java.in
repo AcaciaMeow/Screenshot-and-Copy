@@ -1,0 +1,9 @@
+package sac;
+
+@@FML@.common.Mod(
+    modid = "sac",
+    name = "Screenshot and Copy",
+    version = "@VERSION@",
+    acceptableRemoteVersions = "*"
+)
+public class Entry {}

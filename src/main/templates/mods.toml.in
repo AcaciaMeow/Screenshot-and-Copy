@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="All Rights Reserved"
+[[mods]]
+modId="sac"
+version="@VERSION@"
+displayName="Screenshot and Copy"
+description="Client screenshot resolution, clipboard and window controls."
+@MIXINS@
+[[dependencies.sac]]
+modId="minecraft"
+@REQUIRED@
+versionRange="[@MINECRAFT@]"
+side="CLIENT"

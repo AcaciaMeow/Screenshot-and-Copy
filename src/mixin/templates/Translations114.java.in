@@ -1,0 +1,17 @@
+package sac.hooks;
+
+import java.util.List;
+import java.util.Map;
+import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(targets = "net.minecraft.class_1078", remap = false)
+abstract class Translations {
+    @Shadow @Final protected Map<String, String> field_5330;
+
+    @Inject(method = "method_4675", at = @At("RETURN"), require = 0)
+    private void sacLanguages(@Coerce Object manager, List<?> languages, CallbackInfo ci) {
+        sac.Entry.translations(field_5330, languages);
+    }
+}

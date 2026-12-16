@@ -80,7 +80,7 @@ def digest(path):
 
 
 def validate(path, filename):
-    """Check the archive itself, not just its filename. build.ps1 has no checksum manifest."""
+    """Check the archive contents against the loader and version encoded in its filename."""
     match = PACKAGE.fullmatch(filename)
     mc, loader, release = match["mc"], match["loader"].lower(), match["release"]
     with zipfile.ZipFile(path) as jar:

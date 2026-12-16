@@ -4,8 +4,15 @@ import java.io.File;
 import com.mumfrey.liteloader.LiteMod;
 
 public class LiteModScreenshotAndCopy implements LiteMod {
-    public String getName() { return "Screenshot and Copy"; }
-    public String getVersion() { return "@VERSION@"; }
+    public String getName() {
+        return "Screenshot and Copy";
+    }
+
+    public String getVersion() {
+        return "@VERSION@";
+    }
+
     public void init(File directory) {}
+
     public void upgradeSettings(String version, File directory, File previous) {}
 }

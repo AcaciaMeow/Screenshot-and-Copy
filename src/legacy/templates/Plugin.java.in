@@ -10,8 +10,17 @@ public class Plugin implements IFMLLoadingPlugin {
         return new String[] {"sacboot.Transformer"};
     }
 
-    public String getModContainerClass() { return null; }
-    public String getSetupClass() { return null; }
+    public String getModContainerClass() {
+        return null;
+    }
+
+    public String getSetupClass() {
+        return null;
+    }
+
     public void injectData(java.util.Map<String, Object> data) {}
-    public String getAccessTransformerClass() { return null; }
+
+    public String getAccessTransformerClass() {
+        return null;
+    }
 }

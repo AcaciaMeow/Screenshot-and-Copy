@@ -9,11 +9,21 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 @Mixin(targets = "net.minecraft.class_1078", remap = false)
 abstract class Translations {
     // The first local is the mutable translation table, before the game overlays its packs.
-    @Inject(method = "method_4675",
-            at = @At(value = "INVOKE", target = "Ljava/util/List;iterator()Ljava/util/Iterator;", ordinal = 0),
-            locals = LocalCapture.CAPTURE_FAILSOFT, require = 0)
-    private static void sacLanguages(@Coerce Object manager, List<?> languages, @DIRECTION@
-                                     CallbackInfoReturnable<?> cir, Map<String, String> entries) {
+    @Inject(
+            method = "method_4675",
+            at =
+                    @At(
+                            value = "INVOKE",
+                            target = "Ljava/util/List;iterator()Ljava/util/Iterator;",
+                            ordinal = 0),
+            locals = LocalCapture.CAPTURE_FAILSOFT,
+            require = 0)
+    private static void sacLanguages(
+            @Coerce Object manager,
+            List<?> languages,
+            @DIRECTION@
+            CallbackInfoReturnable<?> cir,
+            Map<String, String> entries) {
         sac.Entry.translations(entries, languages);
     }
 }

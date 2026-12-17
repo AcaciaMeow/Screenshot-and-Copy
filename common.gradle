@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 // Select the source sets and libraries once for this Minecraft version.
 def root = rootProject
 def mc = project.name
@@ -67,6 +69,7 @@ loadersForVersion.each { String loader ->
     def generated = layout.buildDirectory.dir("generated/$loader").get().asFile
     def generate = tasks.register("generate$label") {
         inputs.property('release', root.mod_version)
+        inputs.property('sourceUrl', root.source_url)
         inputs.files(fileTree(projectDir) { include '*.properties' }, root.file('gradle/generate.gradle'))
         inputs.files(root.fileTree('src') {
             include 'main/templates/**', 'main/resources/**', "$family/templates/**", "$family/mappings/**", "$family/resources/**"
@@ -93,6 +96,7 @@ loadersForVersion.each { String loader ->
         destinationDirectory = layout.buildDirectory.dir('libs')
         from compile.flatMap { it.destinationDirectory }
         from root.file('src/main/resources'), new File(generated, 'resources')
+        from root.file('LICENSE'), root.file('NOTICE')
         if (loader == 'forge') {
             if (family == 'legacy') {
                 manifest.attributes('FMLCorePlugin': 'sacboot.Plugin', 'FMLCorePluginContainsFMLMod': 'true', 'ForceLoadAsMod': 'true')

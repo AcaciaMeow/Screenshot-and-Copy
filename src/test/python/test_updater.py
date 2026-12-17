@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MPL-2.0
+
 """Run with py -3 -B src/test/python/test_updater.py. All installations use temporary clients."""
 import json
 import sys

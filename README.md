@@ -1,5 +1,7 @@
 # Screenshot and Copy
 
+[![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-blue.svg)](LICENSE)
+
 按 **F2** 保存 Minecraft 截图，同时把图片复制到系统剪贴板。可以单独指定截图分辨率，也可以按住倍率键临时放大或缩小。游戏窗口和最终图片可以使用不同尺寸。
 
 [使用手册](docs/USAGE.md) · [多版本构建](docs/BUILDING.md) · [测试说明](docs/TESTING.md)
@@ -44,4 +46,6 @@
 
 ## 许可
 
-沿用模组元数据中的 All Rights Reserved 声明。
+本项目由 [AcaciaMeow](https://github.com/AcaciaMeow) 开发，源码采用 [Mozilla Public License 2.0](LICENSE)（`MPL-2.0`）。新构建的模组包附带许可证全文和[作者及源码说明](NOTICE)。Gradle Wrapper 等第三方组件沿用各自的许可证。
+
+可在 [Releases](https://github.com/AcaciaMeow/Screenshot-and-Copy/releases) 中选择对应版本，下载 **Source code** 归档。此前发布的版本请参阅各自标签中的许可声明。

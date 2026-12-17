@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 package sac.mixin;
 
 import net.minecraft.client.gui.components.ChatComponent;

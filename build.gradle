@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 plugins {
     id 'java-base'
 }
@@ -29,4 +31,5 @@ tasks.register('bundle', Zip) { archive ->
         include "${archives_base_name}-${mod_version}+*.jar", "${archives_base_name}-${mod_version}+*.litemod", 'SHA256SUMS.txt'
     }
     includeManuals(archive, ['USAGE.md'])
+    from 'LICENSE', 'NOTICE'
 }

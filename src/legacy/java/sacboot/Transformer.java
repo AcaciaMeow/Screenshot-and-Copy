@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 package sacboot;
 
 import static org.objectweb.asm.Opcodes.*;

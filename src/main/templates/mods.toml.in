@@ -1,10 +1,12 @@
 modLoader="javafml"
 loaderVersion="[1,)"
-license="All Rights Reserved"
+license="MPL-2.0"
 [[mods]]
 modId="sac"
 version="@VERSION@"
 displayName="Screenshot and Copy"
+authors="AcaciaMeow"
+displayURL="@SOURCE_URL@"
 description="Client screenshot resolution, clipboard and window controls."
 @MIXINS@
 [[dependencies.sac]]

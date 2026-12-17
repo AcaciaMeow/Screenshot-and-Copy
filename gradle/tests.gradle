@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MPL-2.0
+
 // The tests are standalone Java programs. Run with assertions enabled and private clipboards.
 ext.pythonCommand = providers.gradleProperty('python').getOrElse('python')
 ext.modernTest = { Project p, String label, artifact, FileCollection libraries ->

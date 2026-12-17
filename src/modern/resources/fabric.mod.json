@@ -3,6 +3,11 @@
   "id": "sac",
   "version": "@VERSION@+@MINECRAFT@",
   "name": "Screenshot and Copy",
+  "authors": ["AcaciaMeow"],
+  "license": "MPL-2.0",
+  "contact": {
+    "sources": "@SOURCE_URL@"
+  },
   "environment": "client",
   "entrypoints": {
     "client": [

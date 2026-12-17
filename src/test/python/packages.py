@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MPL-2.0
+
 """Verify the entire release matrix without reading or modifying a game instance."""
 import json
 import tomllib
@@ -15,26 +17,33 @@ def properties(path):
     return dict(line.split("=", 1) for line in rows if line and not line.startswith("#"))
 
 
-def check_metadata(jar, mc, loader, version, family):
+def check_metadata(jar, mc, loader, project, family):
     """Validate exactly the loader and game version selected by the build matrix."""
+    version = project["mod_version"]
+    url = project["source_url"]
     if loader == "fabric":
         meta = json.loads(jar.read("fabric.mod.json"))
+        assert meta["contact"]["sources"] == url, jar.filename
         assert meta["id"] == "sac" and meta["version"] == f"{version}+{mc}", jar.filename
         assert meta["depends"]["minecraft"] == mc, jar.filename
     elif loader == "liteloader":
         meta = json.loads(jar.read("litemod.json"))
+        assert meta["url"] == url, jar.filename
         assert meta["name"] == "screenshotandcopy", jar.filename
         assert meta["version"] == version and meta["mcversion"] == mc, jar.filename
     elif family == "legacy":
         meta, = json.loads(jar.read("mcmod.info"))
+        assert meta["url"] == url, jar.filename
         assert meta["modid"] == "sac" and meta["version"] == version, jar.filename
         assert meta["mcversion"] == mc, jar.filename
     else:
         file = "neoforge.mods.toml" if loader == "neoforge" else "mods.toml"
         meta = tomllib.loads(jar.read("META-INF/" + file).decode("utf-8-sig"))
-        assert any(m["modId"] == "sac" and m["version"] == version for m in meta["mods"]), jar.filename
+        assert any(m["modId"] == "sac" and m["version"] == version and m["displayURL"] == url
+                   for m in meta["mods"]), jar.filename
         assert any(d["modId"] == "minecraft" and d["versionRange"] == f"[{mc}]"
                    for d in meta["dependencies"]["sac"]), jar.filename
+    assert meta["license"] == "MPL-2.0", jar.filename
 
 
 def load_translations():
@@ -120,6 +129,7 @@ def main():
     project = properties(ROOT / "gradle.properties")
     version = project["mod_version"]
     prefix = project["archives_base_name"] + "-"
+    notices = {name: (ROOT / name).read_bytes() for name in ("LICENSE", "NOTICE")}
     checked = {}
     versions = json.loads((ROOT / "settings.json").read_text(encoding="utf-8"))["versions"]
     for mc in versions:
@@ -129,7 +139,9 @@ def main():
             path = DIST / f"{prefix}{version}+{mc}-{loader}.{ext}"
             with ZipFile(path) as jar:
                 assert jar.testzip() is None, path
-                check_metadata(jar, mc, loader, version, config["adapter"])
+                for name, expected in notices.items():
+                    assert jar.read(name) == expected, (path, name)
+                check_metadata(jar, mc, loader, project, config["adapter"])
                 check_languages(jar, mc, config["adapter"] == "legacy", translations)
                 check_adapter(jar, mc, loader, config)
                 check_classes(jar, int(config["java_release"]))

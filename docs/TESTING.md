@@ -10,7 +10,7 @@
 | --- | --- |
 | `./gradlew test` | 使用 1.7.10 Forge、1.14.4 Fabric 成品测试聊天记录、双语切换、旧版补全、6 个 Brigadier 版本、配置迁移、PNG 像素、JPG 采样与回退 |
 | `./gradlew :26.4:buildFabric` | 用对应游戏类验证 26.x 命令、配置、尺寸上限、倍率和另存格式 |
-| `./gradlew verifyPackages` | 检查全部成品的元数据、映射、Mixin、语言占位符、字节码版本、测试类泄漏与 SHA-256 |
+| `./gradlew verifyPackages` | 检查全部成品的 MPL-2.0 声明、源码地址、`LICENSE`、`NOTICE`、映射、Mixin、语言占位符、字节码版本、测试类泄漏与 SHA-256 |
 | `./gradlew testUpdater` | 仅在本机有 `deploy/update.py` 时，使用临时实例测试备份、回滚和重试 |
 | `./gradlew buildAndGather` | 运行完整矩阵和以上检查，产物放在 `dist/` |
 

@@ -1,9 +1,0 @@
-# Copy to instances.txt, then change root and the paths relative to it.
-source=..\dist
-root=..\test-clients
-backup=backups
-# Minecraft version | loader | mods directory
-26.3 | fabric | 26.3 Fabric\mods
-26.1.2 | neoforge | 26.1.2 NeoForge\mods
-# 1.20.1 | forge | 1.20.1 Forge\mods
-# 1.12.2 | liteloader | 1.12.2 LiteLoader\mods

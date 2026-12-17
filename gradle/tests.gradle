@@ -52,8 +52,10 @@ tasks.register('test') {
     description = 'Check legacy chat, Brigadier completion and image export.'
     dependsOn checks
 }
+def localUpdater = file('deploy/update.py')
 def updater = tasks.register('testUpdater', Exec) {
     group = 'verification'
+    onlyIf('Local updater is installed') { localUpdater.isFile() }
     dependsOn 'gather'
     commandLine pythonCommand, '-B', 'src/test/python/test_updater.py'
 }

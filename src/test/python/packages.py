@@ -1,6 +1,6 @@
 """Verify the entire release matrix without reading or modifying a game instance."""
 import json
-import sys
+import tomllib
 from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile
@@ -9,13 +9,32 @@ ROOT = Path(__file__).resolve().parents[3]
 DIST = ROOT / "dist"
 LANG = "assets/sac/lang"
 
-sys.path.insert(0, str(ROOT / "deploy"))
-from update import catalog, validate
-
 
 def properties(path):
     rows = path.read_text(encoding="utf-8").splitlines()
     return dict(line.split("=", 1) for line in rows if line and not line.startswith("#"))
+
+
+def check_metadata(jar, mc, loader, version, family):
+    """Validate exactly the loader and game version selected by the build matrix."""
+    if loader == "fabric":
+        meta = json.loads(jar.read("fabric.mod.json"))
+        assert meta["id"] == "sac" and meta["version"] == f"{version}+{mc}", jar.filename
+        assert meta["depends"]["minecraft"] == mc, jar.filename
+    elif loader == "liteloader":
+        meta = json.loads(jar.read("litemod.json"))
+        assert meta["name"] == "screenshotandcopy", jar.filename
+        assert meta["version"] == version and meta["mcversion"] == mc, jar.filename
+    elif family == "legacy":
+        meta, = json.loads(jar.read("mcmod.info"))
+        assert meta["modid"] == "sac" and meta["version"] == version, jar.filename
+        assert meta["mcversion"] == mc, jar.filename
+    else:
+        file = "neoforge.mods.toml" if loader == "neoforge" else "mods.toml"
+        meta = tomllib.loads(jar.read("META-INF/" + file).decode("utf-8-sig"))
+        assert any(m["modId"] == "sac" and m["version"] == version for m in meta["mods"]), jar.filename
+        assert any(d["modId"] == "minecraft" and d["versionRange"] == f"[{mc}]"
+                   for d in meta["dependencies"]["sac"]), jar.filename
 
 
 def load_translations():
@@ -97,18 +116,20 @@ def check_classes(jar, release):
 def main():
     if not __debug__:
         raise RuntimeError("Run verification without Python -O")
-    packages = catalog(DIST)
     translations = load_translations()
-    version = properties(ROOT / "gradle.properties")["mod_version"]
+    project = properties(ROOT / "gradle.properties")
+    version = project["mod_version"]
+    prefix = project["archives_base_name"] + "-"
     checked = {}
     versions = json.loads((ROOT / "settings.json").read_text(encoding="utf-8"))["versions"]
     for mc in versions:
         config = properties(ROOT / "versions" / mc / "gradle.properties")
-        for loader in config["loaders"].split(","):
-            path = packages[mc, loader]
-            validate(path, path.name)
-            assert path.name.startswith(f"screenshot-and-copy-{version}+"), path
+        for loader in map(str.strip, config["loaders"].split(",")):
+            ext = "litemod" if loader == "liteloader" else "jar"
+            path = DIST / f"{prefix}{version}+{mc}-{loader}.{ext}"
             with ZipFile(path) as jar:
+                assert jar.testzip() is None, path
+                check_metadata(jar, mc, loader, version, config["adapter"])
                 check_languages(jar, mc, config["adapter"] == "legacy", translations)
                 check_adapter(jar, mc, loader, config)
                 check_classes(jar, int(config["java_release"]))
@@ -117,7 +138,9 @@ def main():
     manifest = (DIST / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
     expected = [f"{checked[name]}  {name}" for name in sorted(checked)]
     assert manifest == expected, "Incorrect checksum manifest"
-    assert len(packages) == len(checked), "Unexpected release artifacts"
+    actual = {p.name for p in DIST.iterdir()
+              if p.name.startswith(prefix) and p.suffix in {".jar", ".litemod"}}
+    assert actual == set(checked), "Unexpected release artifacts"
     print(f"Validated {len(checked)} packages of Screenshot and Copy {version}")
 
 

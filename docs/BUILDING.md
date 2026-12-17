@@ -1,6 +1,6 @@
 # 构建与移植 Screenshot and Copy
 
-[首页](../README.md) · [测试说明](TESTING.md) · [更新测试客户端](DEPLOYMENT.md)
+[首页](../README.md) · [测试说明](TESTING.md)
 
 ## 环境
 

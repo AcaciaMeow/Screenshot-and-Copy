@@ -2,7 +2,7 @@
 
 按 **F2** 保存 Minecraft 截图，同时把图片复制到系统剪贴板。可以单独指定截图分辨率，也可以按住倍率键临时放大或缩小。游戏窗口和最终图片可以使用不同尺寸。
 
-[使用手册](docs/USAGE.md) · [多版本构建](docs/BUILDING.md) · [测试说明](docs/TESTING.md) · [批量更新](docs/DEPLOYMENT.md)
+[使用手册](docs/USAGE.md) · [多版本构建](docs/BUILDING.md) · [测试说明](docs/TESTING.md)
 
 ## 快速上手
 

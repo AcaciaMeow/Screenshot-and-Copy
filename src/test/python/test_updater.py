@@ -8,10 +8,14 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "deploy"))
-import update
+if (ROOT / "deploy" / "update.py").is_file():
+    sys.path.insert(0, str(ROOT / "deploy"))
+    import update
+else:
+    update = None
 
 
+@unittest.skipIf(update is None, "Local updater is not installed")
 class UpdaterTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

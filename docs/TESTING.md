@@ -9,7 +9,7 @@
 | 任务 | 覆盖范围 |
 | --- | --- |
 | `./gradlew test` | 使用 1.7.10 Forge、1.14.4 Fabric 成品测试聊天记录、双语切换、旧版补全、6 个 Brigadier 版本、配置迁移、PNG 像素、JPG 采样与回退 |
-| `./gradlew :26.4:buildFabric` | 用对应游戏类验证 26.x 命令、配置、尺寸上限、倍率和另存格式 |
+| `./gradlew :26.4.1:buildFabric` | 用对应游戏类验证 26.x 命令、配置、尺寸上限、倍率和另存格式 |
 | `./gradlew verifyPackages` | 检查全部成品的 MPL-2.0 声明、源码地址、`LICENSE`、`NOTICE`、映射、Mixin、语言占位符、字节码版本、测试类泄漏与 SHA-256 |
 | `./gradlew testUpdater` | 仅在本机有 `deploy/update.py` 时，使用临时实例测试备份、回滚和重试 |
 | `./gradlew buildAndGather` | 运行完整矩阵和以上检查，产物放在 `dist/` |
@@ -17,6 +17,12 @@
 [Java 测试](../src/test/java/sac) 使用内存剪贴板，临时文件与游戏配置隔离。[Python 测试](../src/test/python) 也不会改动启动器实例。
 
 配置测试会往临时文件写入自定义预设和分辨率，再读取并比对。缺失字段、非整数、越界尺寸或空预设表应触发读取错误，并保留原文件。
+
+## 26.4.1 Fabric 适配
+
+使用 Java 25、Fabric Loader 0.20.0 或更新版本，以及匹配 26.4.1 的 Fabric API。该版本复用 26.4 的 SDL 窗口和渲染提取逻辑。安装时选择文件名含 `+26.4.1-fabric` 的包，并移走同一实例内的 26.4 版。
+
+已用 26.4.1 正式客户端完成无窗口验证。单独加载使用 Fabric Loader 0.20.0 和 Fabric API 0.169.4。与 CalcTool 同时加载使用 Loader 0.20.1，分别测试了 Fabric API 0.169.4 和 0.169.5。截图、渲染与聊天消息的注入点均已生效。真实 F2 保存和系统粘贴仍需按下方清单在游戏内确认。
 
 ## 实机验收
 

@@ -16,7 +16,7 @@
 ```powershell
 .\gradlew.bat targets                  # 列出所有目标及任务名
 .\gradlew.bat test                     # 运行快速检查
-.\gradlew.bat :1.20.1:buildFabric      # 只构建指定版本的 Fabric 包
+.\gradlew.bat :26.4.1:buildFabric      # 只构建指定版本的 Fabric 包
 .\gradlew.bat :1.20.1:build            # 构建该版本的所有加载器
 .\gradlew.bat buildNeoforge            # 构建所有支持 NeoForge 的版本
 
